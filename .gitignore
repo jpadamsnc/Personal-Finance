@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.env.local
+functions/.env
+functions/.env.*
+scripts/service-account-key.json
+.firebase/
+firebase-debug.log
+firestore-debug.log

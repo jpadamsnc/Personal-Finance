@@ -1,0 +1,11 @@
+{
+  "name": "personal-finance-migration",
+  "description": "One-time migration script from QData CSV to Firestore",
+  "scripts": {
+    "migrate": "node migrate.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0",
+    "csv-parse": "^5.5.0"
+  }
+}

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <!-- Plaid Link -->
+  <script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+</head>
+<body>
+
+<!-- ── Login ──────────────────────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">💰</div>
+    <h1>Personal Finance</h1>
+    <input type="email" id="login-email" placeholder="Email address" autocomplete="email">
+    <input type="password" id="login-password" placeholder="Password" autocomplete="current-password">
+    <button id="login-btn" class="btn-primary">Sign In</button>
+    <p id="login-error" class="error"></p>
+  </div>
+</div>
+
+<!-- ── App Shell ──────────────────────────────────────────────────────────── -->
+<div id="app" class="hidden">
+
+  <!-- Sidebar -->
+  <nav id="sidebar">
+    <div class="sidebar-header">
+      <span class="app-title">Personal Finance</span>
+      <button id="sidebar-toggle" class="sidebar-toggle" title="Toggle sidebar">☰</button>
+    </div>
+
+    <div class="nav-section">
+      <a href="#" class="nav-link active" data-view="register">📒 Register</a>
+      <a href="#" class="nav-link" data-view="sync">🔄 Sync / Import</a>
+      <a href="#" class="nav-link" data-view="reconcile">✅ Reconcile</a>
+      <a href="#" class="nav-link" data-view="reports">📊 Reports</a>
+    </div>
+
+    <div class="accounts-section">
+      <div class="accounts-header">
+        <span>Accounts</span>
+        <button id="add-account-btn" class="btn-link">+ Add</button>
+      </div>
+      <div id="account-list"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <span id="user-email" class="user-email"></span>
+      <button id="logout-btn" class="btn-link">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main id="main-content">
+
+    <!-- ── Register ──────────────────────────────────────────────────────── -->
+    <section id="view-register" class="view">
+      <div class="view-header">
+        <div class="view-title">
+          <h2 id="register-account-name">Select an Account</h2>
+          <span id="register-account-type" class="acct-type-badge"></span>
+          <span class="balance-label">Balance:</span>
+          <span id="register-balance" class="register-balance">$0.00</span>
+        </div>
+        <div class="header-actions">
+          <input type="text" id="register-search" placeholder="Search…" class="search-input">
+          <button id="add-transaction-btn" class="btn-primary">+ Add</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table id="register-table">
+          <thead>
+            <tr>
+              <th class="col-date">Date</th>
+              <th class="col-check hide-mobile">Chk#</th>
+              <th class="col-payee">Payee</th>
+              <th class="col-cat hide-tablet">Category</th>
+              <th class="col-memo hide-desktop">Memo</th>
+              <th class="col-amount">Payment</th>
+              <th class="col-amount">Deposit</th>
+              <th class="col-clr">Clr</th>
+              <th class="col-amount hide-mobile">Balance</th>
+            </tr>
+          </thead>
+          <tbody id="register-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── Sync / Import ──────────────────────────────────────────────────── -->
+    <section id="view-sync" class="view hidden">
+      <div class="view-header">
+        <h2>Sync &amp; Import</h2>
+      </div>
+
+      <div class="sync-layout">
+        <!-- Connected Banks -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Connected Banks</h3>
+            <button id="connect-bank-btn" class="btn-primary">+ Connect Bank</button>
+          </div>
+          <div id="connected-banks" class="muted">Loading…</div>
+        </div>
+
+        <!-- Pending Transactions -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Pending from Bank</h3>
+          </div>
+          <div id="pending-transactions" class="muted">Loading…</div>
+        </div>
+
+        <!-- CSV Import -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Import CSV File</h3>
+          </div>
+          <p class="muted small">Drag a bank CSV export here, or click to browse.
+            Supports PNC checking, PNC credit, and generic Date/Description/Amount formats.</p>
+          <div id="csv-dropzone" class="dropzone">
+            <div class="dropzone-inner">
+              📂 Drop CSV here or click to browse
+            </div>
+            <input type="file" id="csv-file-input" accept=".csv" style="display:none">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Reconcile ──────────────────────────────────────────────────────── -->
+    <section id="view-reconcile" class="view hidden">
+      <div class="view-header">
+        <h2>Reconcile — <span id="reconcile-acct-name">No account selected</span></h2>
+      </div>
+
+      <div class="reconcile-toolbar card">
+        <label>
+          Statement Ending Balance:
+          <input type="number" id="stmt-balance-input" step="0.01" placeholder="0.00" class="stmt-input">
+        </label>
+        <div class="reconcile-summary">
+          <span>Opening Balance: <strong id="reconcile-opening-bal">$0.00</strong></span>
+          <span>Cleared Balance: <strong id="reconcile-cleared-bal">$0.00</strong></span>
+          <span>Difference: <strong id="reconcile-diff" class="reconcile-diff">$0.00</strong></span>
+        </div>
+        <button id="reconcile-finish-btn" class="btn-primary" disabled>
+          Finish Reconciliation
+        </button>
+      </div>
+
+      <div id="reconcile-content">
+        <div id="reconcile-list"></div>
+      </div>
+    </section>
+
+    <!-- ── Reports ────────────────────────────────────────────────────────── -->
+    <section id="view-reports" class="view hidden">
+      <div class="view-header">
+        <h2>Reports</h2>
+      </div>
+      <div id="reports-content" class="muted">Select an account to view reports.</div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Modal: Add / Edit Transaction ─────────────────────────────────────── -->
+<div id="modal-transaction" class="modal hidden">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 id="modal-title">Transaction</h3>
+      <button class="modal-close" id="modal-cancel-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>Date<input type="date" id="tx-date"></label>
+        <label>Check #<input type="text" id="tx-checkno" placeholder="Optional"></label>
+        <label>Cleared
+          <select id="tx-cleared">
+            <option value="">Pending</option>
+            <option value="*">Cleared (*)</option>
+            <option value="X">Reconciled (X)</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="full-width">Payee<input type="text" id="tx-payee" placeholder="Who paid / received"></label>
+      </div>
+      <div class="form-row">
+        <label>Payment ($)<input type="number" id="tx-payment" step="0.01" min="0" placeholder="0.00"></label>
+        <label>Deposit ($)<input type="number" id="tx-deposit" step="0.01" min="0" placeholder="0.00"></label>
+      </div>
+      <div class="form-row">
+        <label class="full-width">Category
+          <select id="tx-category" class="cat-select">
+            <option value=""></option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="full-width">Memo<input type="text" id="tx-memo" placeholder="Optional note"></label>
+      </div>
+
+      <details class="splits-section">
+        <summary>Split Categories</summary>
+        <div class="splits-grid">
+          ${Array.from({length: 8}, (_, i) => i + 1).map(n => `
+          <div class="split-row">
+            <input type="number" id="split-amount-${n}" class="split-amount" step="0.01" placeholder="Amount">
+            <select id="split-cat-${n}" class="cat-select split-cat">
+              <option value=""></option>
+            </select>
+          </div>`).join('')}
+        </div>
+      </details>
+    </div>
+    <div class="modal-footer">
+      <button id="modal-delete-btn" class="btn-danger">Delete</button>
+      <div class="modal-footer-right">
+        <button id="modal-cancel-btn2" class="btn-secondary">Cancel</button>
+        <button id="modal-save-btn" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal: Add Account ─────────────────────────────────────────────────── -->
+<div id="modal-account" class="modal hidden">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-header">
+      <h3>Account</h3>
+      <button class="modal-close" id="acct-cancel-btn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="full-width">Name<input type="text" id="acct-name" placeholder="e.g. PNC Checking"></label>
+      </div>
+      <div class="form-row">
+        <label>Type
+          <select id="acct-type">
+            <option value="Bank">Bank</option>
+            <option value="Credit Card">Credit Card</option>
+            <option value="Investment">Investment</option>
+            <option value="Loan">Loan</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="acct-active" checked>
+          Active
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div></div>
+      <div class="modal-footer-right">
+        <button id="acct-cancel-btn2" class="btn-secondary">Cancel</button>
+        <button id="acct-save-btn" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
